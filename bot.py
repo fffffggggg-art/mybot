@@ -54,7 +54,6 @@ async def init_db():
                 promo_used TEXT DEFAULT ''
             )
         """)
-        # Миграция для старой базы (добавляем колонку, если её нет)
         try:
             await db.execute("ALTER TABLE users ADD COLUMN promo_used TEXT DEFAULT ''")
         except Exception:
@@ -156,7 +155,8 @@ async def cmd_start_logic(message: Message, user_id: int):
             [KeyboardButton(text="👤 Профиль")]
         ], resize_keyboard=True,
     )
-    await message.answer("Добро пожаловать! Выберите действие:", reply_markup=keyboard)
+    # ВОТ ТУТ ТЕСТОВЫЙ ТЕКСТ 2.0
+    await message.answer("Добро пожаловать! ВЕРСИЯ 2.0:", reply_markup=keyboard)
 
 @router.message(CommandStart())
 async def cmd_start(message: Message, command: CommandObject):
@@ -200,7 +200,6 @@ async def promo_code_entered(message: Message, state: FSMContext):
         await state.clear()
         return
 
-    # Начисляем
     await update_balance(user_id, 5)
     new_promo_str = (data["promo_used"] or "") + code + ","
     
@@ -228,7 +227,6 @@ async def as_handler(message: Message, command: CommandObject):
         return await message.answer("У вас недостаточно запросов. Пополните баланс.")
 
     target = command.args
-    # Имитация базы данных (всегда "не найдено", кроме тестового)
     status = "❌ Не найдено в открытых базах" 
     if target.lower() == "@test":
         status = "✅ Найдено (Тестовый профиль)"
@@ -259,7 +257,6 @@ async def link_checker(message: Message):
     if not await try_spend_balance(user_id, 1):
         return await message.answer("У вас недостаточно запросов для проверки ссылки. Пополните баланс.")
 
-    # Имитация проверки (анализ расширений)
     is_bad = any(ext in url.lower() for ext in ['.exe', '.apk', '.scr', '.bat'])
     
     if is_bad:
@@ -272,7 +269,7 @@ async def link_checker(message: Message):
     await message.answer(f"🛡️ <b>Результат проверки:</b>\n<code>{url}</code>\n\n{result}\n\n<i>Списано 1 запрос.</i>")
 
 
-# --- ОСТАЛЬНОЙ ФУНКЦИОНАЛ (Бонусы, Задания, Профиль, Оплата) ---
+# --- ОСТАЛЬНОЙ ФУНКЦИОНАЛ ---
 @router.message(F.text == "🎁 Бонус +2 запроса")
 async def bonus_handler(message: Message):
     if not await check_sub(message.from_user.id): return await send_sub_message(message)
@@ -374,5 +371,4 @@ async def main():
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
     try: asyncio.run(main())
-    except (KeyboardInterrupt, SystemExit): logging.info("Bot stopped").
-# update
+    except (KeyboardInterrupt, SystemExit): logging.info("Bot stopped")
